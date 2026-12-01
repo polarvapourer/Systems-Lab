@@ -10,7 +10,7 @@ export const courses = [
   [8,'MIPS instructions','Trace each instruction in order and keep register values distinct from addresses.','Week 8 lecture slides, PDF pp. 8–54 (ISA and registers), 75–98 (branches and loops) and 99–107 (instruction formats).'],
   [9,'MIPS memory and calls','Update the base register first, then apply the byte offset.','Week 9 lecture slides, PDF pp. 9–50 (memory layout and addressing), 51–93 (calls and frames) and 94–120 (objects and references).'],
   [10,'Network foundations and links','Follow one packet across a link. Label bits, frames and time units.','Week 10 lecture: slides 4–87, including the TCP/UDP overview on pp. 39–57. Friday Wireshark lab: pp. 142–148. Kurose and Ross, chapter 1, §§1.1–1.5. Stallings, §§2.1–2.4.'],
-  [11,'IP, transport and applications','Identify the next hop, the destination interface and the application endpoint separately.','Week 11 preview: slides 88–141, starting at layer 3. Week 10 introduced TCP/UDP on pp. 39–57. Slides 142–148 support the Wireshark lab. Stallings, §§2.3–2.5. Kurose and Ross, chapter 1, §§1.5–1.7.']
+  [11,'IP, transport and applications','Identify the next hop, the destination interface and the application endpoint separately.','Week 11 lecture: slides 88–148. Routing and transport: pp. 88–109. Applications, encapsulation and DNS: pp. 110–141. HTTP capture: pp. 142–148. Stallings, §§2.1–2.5. Kurose and Ross, chapter 1, especially §§1.3.1 and 1.5.']
 ].map(([week,name,method,reading])=>({week,name,method,reading}));
 export const levels=['Accessible','Moderate','Stretch'];
 export const bin=(v,w=8)=>v.toString(2).padStart(w,'0');

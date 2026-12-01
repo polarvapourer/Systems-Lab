@@ -1,5 +1,5 @@
-import {courses,models,make,sample} from './catalogue.js?v=49635bc92c';
-import {randomSource} from './generator.js?v=cfd102bcf5';
+import {courses,models,make,sample} from './catalogue.js?v=57b2fde6cc';
+import {randomSource} from './generator.js?v=1f85de2264';
 import {esc,figure} from './diagrams.js';
 import {evaluateExpression} from './expression.js';
 

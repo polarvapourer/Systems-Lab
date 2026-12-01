@@ -114,28 +114,28 @@ export const networkGuides = [
   },
   {
     week: 11,
-    aim: 'Week 11 preview from the shared slides. The lecturer plans to resume at the network layer (layer 3) and work up to layer 7. Follow a web request from its first router to the application that receives it.',
+    aim: 'The second networking lecture began at the network layer on slide 88 and finished with the Wireshark example on slides 142–148. Follow a request from a forwarding-table lookup to the TCP connection and the HTTP response.',
     sections: [
       {
         title: 'What a router does with a destination',
-        text: 'IP provides best-effort packet delivery across connected networks. IPv4 uses 32-bit interface addresses written as four decimal octets. IPv6 uses 128 bits. Routing selects paths and supplies forwarding information. Forwarding is the local decision for a particular packet. A route can reflect several costs, including link speed, distance or policy.',
+        text: 'IP provides best-effort packet delivery across connected networks. IPv4 uses 32-bit interface addresses written as four decimal octets, each from 0 to 255. The lecture’s 192.168.0.11 is one example. IPv6 uses 128 bits, giving a much larger address space. A laptop can use one IP address on campus and another at home. Its MAC address identifies the interface on the local link and can also be locally assigned or randomised. Routing selects paths and supplies forwarding information. Forwarding is the local decision for a particular packet. In the lecture’s journey from the Peter Landin Building to Liverpool Street, Stepney Green offered the quickest best case, while Mile End offered a more predictable trip. Choosing what counts as a good path is a routing decision. Sending one packet using an installed table entry is forwarding.',
         example: 'Suppose a host has the two routes from slide 96. The prefix 192.168.1.0/24 is on its local link. The default route 0.0.0.0/0 uses gateway 192.168.1.1.',
         table: {
           caption: 'Two routes on a host connected to Ethernet',
-          headings: ['Destination prefix', 'Next hop', 'Interface'],
-          rows: [['192.168.1.0/24', 'Direct delivery', 'en0'], ['0.0.0.0/0', '192.168.1.1', 'en0']]
+          headings: ['Destination prefix', 'Gateway or link', 'Flags', 'Interface', 'Metric'],
+          rows: [['192.168.1.0/24', 'link#4', 'U', 'en0', '0'], ['0.0.0.0/0', '192.168.1.1', 'UG', 'en0', '100']]
         },
-        steps: ['For 192.168.1.42, the first 24 bits match the local prefix. The default also matches, but the longer prefix is more specific. Send the frame directly to the local destination.', 'For 203.0.113.9, only the default matches. Send the frame to the gateway’s MAC address. The IP destination inside the frame is still 203.0.113.9.', 'A router removes the incoming framing, selects the outgoing link and builds fresh framing. It reduces IPv4 time to live (TTL), or the IPv6 hop limit. A packet whose remaining hop count reaches zero is discarded.']
+        steps: ['For 192.168.1.42, the first 24 bits match the local prefix. The default also matches, but the longer prefix is more specific. Send the frame directly on en0. The U flag marks an active route and link#4 identifies its local link.', 'For 203.0.113.9, only the default matches. G identifies a route via a gateway. Compare prefix lengths first. A lower metric can favour a route among otherwise comparable entries for the same prefix. Send the frame to the gateway’s MAC address. The IP destination inside the frame is still 203.0.113.9.', 'A router removes the incoming framing, selects the outgoing link and builds fresh framing. It reduces IPv4 time to live (TTL), or the IPv6 hop limit. A packet whose remaining hop count reaches zero is discarded.']
       },
       {
         title: 'Which address answers which question?',
-        text: 'The link destination identifies the next interface on this link. The IP destination identifies the target across the routed path. Within TCP or UDP, a 16-bit destination port helps the receiving operating system deliver data to the appropriate socket. The source port gives the peer a return endpoint. The IP protocol field identifies which transport protocol should read the payload.',
-        example: 'A browser connects from 192.0.2.7:54012 to 198.51.100.8:443 via a gateway. On the first Ethernet link the frame targets the gateway. The packet targets 198.51.100.8. The transport segment targets port 443.',
-        steps: ['On the return TCP segment the source port is 443 and the destination port is 54012.', 'A TCP connection is identified by the two IP addresses and the two ports. Other clients can reach the same server port without sharing the connection.', 'On a routed path without address translation the end IP addresses persist. Each new link uses its own framing. The IPv4 TTL changes at each router.']
+        text: 'The link destination identifies the next interface on this link. The IP destination identifies the target across the routed path. A port is an unsigned 16-bit number (0–65,535). Within TCP or UDP, the destination port helps the receiving operating system deliver data to the appropriate socket. The source port gives the peer a return endpoint. The IP protocol field identifies which transport protocol should read the payload.',
+        example: 'Use the port pair from slide 131. A browser connects from 192.0.2.7:31244 to 198.51.100.8:80 via a gateway. On the first Ethernet link the frame targets the gateway. The packet targets 198.51.100.8. The TCP segment targets port 80.',
+        steps: ['On the return TCP segment the source port is 80 and the destination port is 31244. The client port lets the operating system find the browser’s socket.', 'A TCP connection is identified by the two IP addresses and the two ports. Other clients can reach the same server port without sharing the connection.', 'On a routed path without address translation the end IP addresses persist. Each new link uses its own framing. The IPv4 TTL changes at each router.']
       },
       {
-        title: 'Week 10 recap · Choosing TCP or UDP',
-        text: 'TCP establishes a connection and delivers an ordered stream of bytes. It tracks sequence numbers and acknowledgements, retransmits missing bytes, and controls its sending rate. UDP sends individual datagrams and preserves their message boundaries. It has ports and a checksum field but no built-in handshake, retransmission or ordering. An application using UDP may implement additional services.',
+        title: 'Byte streams and datagrams',
+        text: 'TCP establishes a connection and delivers an ordered stream of bytes. It tracks sequence numbers and acknowledgements, retransmits missing bytes, and controls its sending rate. UDP sends individual datagrams and preserves their message boundaries. It has ports and a checksum field but no built-in handshake, retransmission or ordering. The minimum TCP header is 20 bytes and options can make it longer. The UDP header is eight bytes. An application using UDP may add the delivery services it needs.',
         example: 'SMTP transfers email over TCP because the receiving side needs the complete message in order. For a live voice call, a recovered audio chunk that arrives after its playout deadline is of little use. Such an application can use UDP and decide how to handle gaps.',
         steps: ['TCP can delay delivery of later bytes while it recovers a missing earlier byte.', 'Delivering bytes reliably does not mean TCP knows where an application message ends. The application must define that boundary.', 'UDP alone gives no latency guarantee. HTTP/3 uses QUIC over UDP, with reliable streams and congestion control supplied by QUIC.']
       },
@@ -143,7 +143,7 @@ export const networkGuides = [
         title: 'Reading TCP sequence numbers and ACKs',
         text: 'The TCP handshake lets both ends exchange and acknowledge initial sequence numbers. SYN consumes one sequence number. During ordinary data transfer a cumulative ACK gives the next byte expected in order. It confirms receipt by TCP, without saying whether a person has seen the data.',
         example: 'A client sends SYN with sequence 300. The server replies SYN + ACK with sequence 800 and acknowledgement 301. The client sends ACK 801. Assume no application bytes in the handshake.',
-        steps: ['The first client data byte has sequence 301. A pure ACK consumes no sequence number.', 'A 40-byte segment starting at 301 covers bytes 301 through 340. If these arrive in order, the receiver acknowledges 341.', 'If a later segment arrives while byte 341 is missing, the cumulative acknowledgement cannot advance over the gap.']
+        steps: ['The first client data byte has sequence 301. A pure ACK consumes no sequence number.', 'A 40-byte segment starting at 301 covers bytes 301 through 340. If these arrive in order, the receiver acknowledges 341.', 'Now suppose the receiver expects 1000, but bytes 1100–1199 arrive first. It can buffer them and still ACK 1000. Once 1000–1099 arrive, both ranges are contiguous and the cumulative ACK advances to 1200. The application reads the bytes in order.']
       },
       {
         title: 'How much more can TCP send?',
@@ -155,30 +155,73 @@ export const networkGuides = [
         title: 'Resolving a name with DNS',
         text: 'People use names while IP forwarding uses addresses. The Domain Name System (DNS) supplies records. An A record gives an IPv4 address and an AAAA record gives an IPv6 address. A client normally asks a recursive resolver. If that resolver has a valid cached answer it can return it immediately.',
         example: 'For a lookup of qmplus.qmul.ac.uk without cached records, the resolver can start at a root server. A referral directs it to the .uk servers. It follows the relevant delegations until an authoritative server for the name supplies an answer.',
-        steps: ['The resolver returns an answer to the client and may cache it for the record’s TTL, a duration.', 'The client can now use the address to contact the service. DNS does not choose each router along that path.', 'The IP TTL seen on a packet is a different field with a different purpose. It limits forwarding hops.']
+        steps: ['An authoritative reply may give an address or an alias that needs another lookup. A name can have multiple addresses. The resolver returns a result and can cache it for the record’s TTL, a duration.', 'With an empty cache and a new plain HTTP/1.1 connection, read the events in order: DNS answer, TCP handshake, HTTP request, HTTP response. IP uses the resolved address and the HTTP Host header names the site. A cached record or an open connection can shorten this sequence.', 'The IP TTL seen on a packet is a different field with a different purpose. It limits forwarding hops.']
       },
       {
         title: 'What the application asks for',
-        text: 'HTTP defines requests and responses. A browser can request a document, then request the style sheet or images named in it. HTML describes document structure and can be the body of an HTTP response. For HTTPS with HTTP/1.1 or HTTP/2, TLS normally secures TCP. HTTP/3 uses QUIC.',
+        text: 'HTTP defines requests and responses. A browser can request a document, then request the style sheet or images named in it. HTML describes document structure and can be the body of an HTTP response. For HTTPS with HTTP/1.1 or HTTP/2, TLS normally secures TCP. HTTP/3 runs over QUIC over UDP. QUIC supplies secure setup, flow and congestion control, and reliable ordered bytes within each stream.',
         example: 'A server can provide more than one service at the same IP address. A browser normally contacts HTTPS on port 443. Plain HTTP commonly uses 80, or an explicitly configured alternative such as 8080.',
         steps: ['FTP typically uses TCP port 21 for control commands and a separate connection for file data. SSH normally uses TCP port 22 for encrypted remote login. Telnet conventionally uses TCP port 23.', 'SMTP uses TCP port 25 for mail transfer between servers. Writing and reading a message in a mail client are separate application tasks.', 'A port number is a convention. Check the application exchange before drawing conclusions about what a service returned.']
       },
       {
         title: 'Wrap and unwrap a web request',
-        text: 'With plain HTTP/1.1 over TCP, the application supplies request bytes. TCP adds a segment header, IP adds a packet header, and Ethernet adds a frame header and an error-check trailer. The physical layer carries the bits as signals. The receiving stack interprets each layer’s control information and passes the payload upwards.',
+        text: 'With plain HTTP/1.1 over TCP, the application supplies request bytes. TCP adds a segment header, IP adds a packet header, and Ethernet adds a frame header and an error-check trailer. The physical layer carries the bits as signals. Slide 110 groups physical and data link as one link layer in the four-layer TCP/IP model. Slide 123 separates them in the five-layer teaching model. Both group OSI application, presentation and session functions together. IP is the common middle layer: HTTP and DNS can use it over Wi-Fi, Ethernet or cellular links. The receiving stack interprets each layer’s control information and passes the payload upwards.',
+        table: {
+          caption: 'Four views of the same small HTTP request',
+          headings: ['Unit', 'Control information', 'Payload'],
+          rows: [
+            ['Ethernet frame', 'Local MAC addresses and FCS trailer', 'The IP packet'],
+            ['IPv4 packet', 'End IP addresses, TTL, Protocol (6 for TCP, 17 for UDP)', 'Here, the TCP segment'],
+            ['TCP segment', 'Ports, sequence, ACK and checksum', 'HTTP bytes'],
+            ['HTTP message', 'Request line and headers', 'This GET has an empty request body']
+          ]
+        },
         example: 'Picture one small request that fits in one segment. Read the transmitted fields from the outside in: Ethernet header | IP header | TCP header | HTTP request | Ethernet trailer.',
-        steps: ['The Ethernet destination gets the frame to the next interface. IP gets the enclosed packet towards the remote server. TCP ports identify application endpoints.', 'Adding those headers is encapsulation. Splitting a longer byte stream into transport-sized pieces is segmentation. A single HTTP message can span several segments.', 'At the server the HTTP implementation can finally interpret the method and target. At an intermediate IP router, the outgoing link can use a different frame format.']
+        steps: ['The Ethernet destination gets the frame to the next interface. IP gets the enclosed packet towards the remote server. TCP ports identify application endpoints.', 'Adding those headers is encapsulation. Splitting a longer byte stream into transport-sized pieces is segmentation. A single HTTP message can span several segments.', 'A router builds new link framing, decreases TTL and updates the IPv4 header checksum. With ordinary forwarding and no address translation, the end IPs and TCP ports stay the same. At the server each layer processes its own fields and passes the payload upwards.']
       },
-      wiresharkLab,
+      {
+        ...wiresharkLab,
+        title: 'Read the lecture’s Wireshark trace',
+        text: 'On slide 144, the Packet List gives one row per captured frame. Select the GET and expand Ethernet, IPv4, TCP and HTTP in Packet Details to see several layers in that single frame. A display filter such as http or dns changes which rows you see. Clearing it brings the other captured rows back.',
+        table: {
+          caption: 'First five frames of the slide 144 example',
+          headings: ['Frame', 'Direction and contents', 'Interpretation'],
+          rows: [
+            ['1', 'Client 3372 → server 80 · SYN', 'The client asks to open a TCP connection.'],
+            ['2', 'Server 80 → client 3372 · SYN, ACK', 'The server replies and acknowledges the client’s SYN.'],
+            ['3', 'Client 3372 → server 80 · ACK', 'The TCP handshake completes.'],
+            ['4', 'Client → server · GET /download.html HTTP/1.1', 'The browser asks for a resource.'],
+            ['5', 'Server → client · TCP ACK', 'TCP acknowledges bytes. Look for an HTTP status to learn the result.']
+          ]
+        },
+        example: 'To find out whether the download succeeded, stay in the same conversation and look for its HTTP response. Other traffic may appear between request and reply. A 200 reports success. A 404 reports that the requested resource was not found.',
+        steps: [...wiresharkLab.steps, 'In an encrypted web exchange, TLS records can be visible while the method and path remain unreadable. Port 443 alone cannot establish the application protocol. Private browsing changes local history and cookie handling. It does not hide packet timing or addresses from the capture interface.']
+      },
       {
         title: 'Reading context: trust and Internet history',
         text: 'A protocol can solve one delivery problem and leave other questions open. An IP source field makes a claim about an address. Authentication supplies evidence of identity. Encryption protects content in transit. Availability is a separate concern: if traffic fills a bottleneck, legitimate requests may be delayed or dropped.',
         example: 'A browser can verify a server certificate and protect the request with TLS. It still depends on the network carrying packets to that server. A botnet is a collection of compromised hosts under common control. Excess traffic from many hosts can exhaust capacity even when the legitimate exchange is encrypted.',
         steps: ['Early packet networks such as ARPANET carried traffic before the Web existed. UCL joined ARPANET in 1973. The 1983 move to TCP/IP gave interconnected networks a common basis for exchanging packets.', 'The Web grew from work at CERN beginning in 1989. HTTP added an application for accessing resources over that existing network infrastructure.', 'Internet protocol specifications are published as RFCs. Common wire formats let independently built systems communicate.']
+      },
+      {
+        title: 'Longest prefix when the boundary splits an octet',
+        text: 'A prefix length counts leading bits. A /26 fixes all of the first three octets and two bits in the fourth. That leaves six variable bits, enough for a block of 64 addresses. A router can use a single row for that whole block.',
+        example: 'Suppose a table has 192.168.1.64/26 via B with metric 50, 192.168.1.0/24 via A with metric 10, and a default via C with metric 1.',
+        steps: ['The last octet of .64 is 01000000. The fixed bits are 01, so .64 through .127 match the /26.', 'For .94 (01011110), all three rows match. Choose B because /26 is longest. For .140 (10001100), the first two bits differ. The /24 through A now wins.', 'For 192.168.2.94 neither specific prefix matches. Only then use C. Its smaller metric did not override either longer prefix.']
+      },
+      {
+        title: 'Optional Q&A · Folding an IPv4 header checksum',
+        text: 'The IPv4 header checksum checks the header. To generate it, set the checksum field to zero, sum the header in 16-bit words using one’s-complement addition, then invert all 16 bits. Folding means adding a carry out of bit 15 back into the low end. Repeat if another carry appears.',
+        example: 'Use two toy words, 0xFFFF and 0x0002. A full IPv4 calculation uses all the header words.',
+        steps: ['Ordinary addition gives 0x10001. Split off the carry 1 and add it to the low 16 bits: 0x0001 + 1 = 0x0002.', 'Invert the folded result to get 0xFFFD. To verify, include that checksum in the sum. 0x0002 + 0xFFFD = 0xFFFF.', 'Changing TTL changes a covered field, so a forwarding router updates the header checksum. A passing check cannot rule out every possible error.']
       }
     ],
     checks: [
       ['Why does a laptop send a frame to its gateway when opening a remote site?', 'The remote host is off-link. The gateway is the next reachable interface. Its MAC goes in the frame and the remote IP stays in the packet.'],
+      ['A /26 covers .64–.127. Which route serves .127 and which serves .128 if a matching /24 is also available?', 'The /26 still includes .127. At .128 the first two bits change from 01 to 10, so use the /24.'],
+      ['Why can HTTP/3 recover missing data even though it runs over UDP?', 'QUIC sits between HTTP/3 and UDP. QUIC handles loss recovery and delivers ordered bytes within each stream.'],
+      ['The client sends from 31244 to 80. Which port identifies the client endpoint on the reply?', 'The reply has destination port 31244 and source port 80. The operating system uses those ports along with the IP addresses to identify the TCP connection.'],
+      ['A server ACK follows a GET. Which later field tells you whether the resource was found?', 'Read the HTTP response status in the same conversation. The TCP ACK only tells you about bytes received.'],
       ['A TCP segment starts at byte 901 and contains 20 bytes. What ACK follows if all earlier data arrived?', 'It covers bytes 901–920 inclusive. The cumulative ACK is 921, the next expected byte.'],
       ['The receive and congestion windows are 18 and 12 kB. With 7 kB outstanding, how much more may be sent?', 'The smaller limit is 12 kB. Subtract the 7 kB already outstanding to get 5 kB of new data.'],
       ['A browser has a cached IP address. Which part of opening the page can it skip?', 'While the record is valid it can skip a new DNS lookup. It still needs a route and the transport and application exchanges required for the request.'],
@@ -186,6 +229,6 @@ export const networkGuides = [
       ['A capture contains a 404 response. What succeeded?', 'An HTTP responder received a request and returned an application-level result. A 404 describes the requested resource. It gives no direct evidence of a lost TCP segment.']
     ],
     checklist: ['Use a local prefix and default route to choose the next hop.', 'Trace MAC addresses, IP addresses and ports on the outward and return paths.', 'Work a TCP handshake, cumulative ACK and sending-window example.', 'Explain how a name is resolved, then interpret a request and response in the same conversation.'],
-    reading: ['Weeks 10–11 slides, pp. 39–56 revisit Week 10’s TCP/UDP introduction. The Week 11 preview uses pp. 88–109 for routing, transport and ports, pp. 110–141 for applications, encapsulation and DNS, and pp. 142–148 for the HTTP lab.', 'Stallings with Manna, Data and Computer Communications (10th ed.), §§2.1–2.5, assigned pp. 55–72. See §2.3 for TCP/IP, §2.4 for service primitives and §2.5 for SMTP, FTP and SSH.', 'Kurose and Ross, Computer Networking: A Top-Down Approach (7th ed.), chapter 1, assigned pp. 29–94. See §§1.1 and 1.5 for protocols and encapsulation, §1.6 for security concepts and §1.7 for history.']
+    reading: ['Week 11 lecture, combined slide deck, PDF pp. 88–96 for IP and routing, 97–109 for transport and ports, 110–138 for applications and encapsulation, 139–141 for DNS, and 142–148 for Wireshark. The checksum calculation is optional follow-up to the Q&A.', 'Stallings with Manna, Data and Computer Communications (10th ed.), §§2.1–2.5, assigned pp. 55–72. See §2.3 for TCP/IP, §2.4 for service primitives and §2.5 for SMTP, FTP and SSH.', 'Kurose and Ross, Computer Networking: A Top-Down Approach (7th ed.), chapter 1, assigned pp. 29–94. See §1.3.1 for routing and forwarding, §§1.5.1–1.5.2 for layers and encapsulation, and §1.6 for packet visibility. §1.7 supplies historical background.']
   }
 ];

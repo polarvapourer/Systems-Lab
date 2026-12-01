@@ -1,6 +1,6 @@
-import {courses,models,make,sample} from './catalogue.js?v=49635bc92c';
-import {randomSource} from './generator.js?v=cfd102bcf5';
-import {cases} from './cases.js?v=14b078535e';
+import {courses,models,make,sample} from './catalogue.js?v=57b2fde6cc';
+import {randomSource} from './generator.js?v=1f85de2264';
+import {cases} from './cases.js?v=b8fd15641c';
 import {esc} from './diagrams.js';
 export const topics=courses.map(t=>t.name);
 export const questions=[],reviewTips={},variationAnswers={};
@@ -17,7 +17,7 @@ for(const m of models){
  add({id:m.id,week:m.week,topic:q.subject,title:q.title,data:q.data,tasks,marks:q.steps.slice(1),hints:[m.hint,m.rule]},m.mistake,alternative,alt.steps.slice(1).join(' '));
 }
 for(const c of cases){
- add({...c,id:'case-'+c.week,topic:courses.find(t=>t.week===c.week).name,hints:[c.hint,courses.find(t=>t.week===c.week).method]},c.mistake,c.follow,c.followAnswer);
+ add({...c,topic:courses.find(t=>t.week===c.week).name,hints:[c.hint,courses.find(t=>t.week===c.week).method]},c.mistake,c.follow,c.followAnswer);
 }
 export function modelDiagram(id,steps){
  const q=questions.find(q=>q.id===id);
