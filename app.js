@@ -106,6 +106,7 @@ function paper() {
   clearInterval(timer);
   const p=state.paper;
   main.innerHTML=intro("Mock paper","Work through eight original questions, one from each teaching week covered here.");
+  main.insertAdjacentHTML("beforeend",'<p><a href="exit-test.html">Open exit exam practice for all ten teaching weeks</a></p>');
   if (!p) {
     main.insertAdjacentHTML("beforeend",'<section class="card"><h2>Start a mixed paper</h2><p>Each answer is worth one mark. Worked answers appear when you finish.</p><label>Time limit <select id="limit"><option value="0">Untimed</option><option value="10">10 minutes</option><option value="20">20 minutes</option></select></label><div class="row"><button class="primary" id="start">Start paper</button></div></section>');
     byId("start").onclick=()=>{const minutes=Number(byId("limit").value);state.paper={items:shuffle(topics).map(t=>makeQuestion(t.week)),answers:{},end:minutes?Date.now()+minutes*60000:null,done:false};save();paper();};
