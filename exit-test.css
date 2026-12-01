@@ -30,3 +30,8 @@
  .decision select {flex-shrink: 0}
  #exit-test :is(th,td) {font-size: .87rem; padding: 8px 4px}
 }
+
+#exam-timing {position: sticky; top: 0; z-index: 2; padding: 10px 16px; margin-bottom: 12px; background: var(--green); color: white; border-radius: 8px}
+#exam-clock {margin-left: 8px; font-family: var(--mono); font-variant-numeric: tabular-nums}
+#exam-minutes {width: 5.5em; padding: 6px; font: inherit}
+#start-exam {margin: 18px 0}
