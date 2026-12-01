@@ -1,5 +1,5 @@
 
-import {questions, topics, modelDiagram, reviewTips, variationAnswers} from './paper-questions.js?v=94c4ee293e';
+import {questions, topics, modelDiagram, reviewTips, variationAnswers} from './paper-questions.js?v=b7c8b6c756';
 import {esc} from './diagrams.js';
 
 if (window.self !== window.top) throw new Error('Open Systems-Lab in its own tab.');
@@ -84,7 +84,11 @@ function shuffle(items) {
 function chooseQuestions(topic, count) {
   if (topic !== 'Mixed revision') return shuffle(questions.filter(q => q.topic === topic)).slice(0, count);
   const groups = shuffle(topics).map(tag => shuffle(questions.filter(q => q.topic === tag)));
-  const order = groups[0].flatMap((_, i) => groups.map(group => group[i]));
+  const order = [];
+  const rounds = Math.max(...groups.map(group => group.length));
+  for (let i = 0; i < rounds; i++) {
+    for (const group of groups) if (i < group.length) order.push(group[i]);
+  }
   return order.slice(0, count);
 }
 
@@ -397,7 +401,7 @@ view.addEventListener('change', event => {
   if (control.id === 'paperFile') return openPaperFile(control);
   if (control.form?.id === 'paperForm') {
     if (control.name === 'topic') {
-      control.form.elements.count.innerHTML = options(control.value === 'Mixed revision' ? [4,8,12,16] : [1,2,3,4]);
+      control.form.elements.count.innerHTML = options(control.value === 'Mixed revision' ? [4,8,12,16] : questions.filter(q => q.topic === control.value).map((_, i) => i + 1));
     }
     if (control.name === 'style') {
       const timed = control.value === 'timed';

@@ -1,10 +1,10 @@
-import {courses,levels,models,make,sample,bin} from './catalogue.js?v=49635bc92c';
-import {cases} from './cases.js?v=14b078535e';
+import {courses,levels,models,make,sample,bin} from './catalogue.js?v=57b2fde6cc';
+import {cases} from './cases.js?v=b8fd15641c';
 import {esc,figure} from './diagrams.js';
-import {guidePage,guideLink,printGuide} from './study.js?v=27ee213609';
+import {guidePage,guideLink,printGuide} from './study.js?v=a3138211c4';
 import {guidanceCheckbox,guidanceEnabled,saveGuidance} from './guided.js';
-import {randomSource} from './generator.js?v=cfd102bcf5';
-import {generatorView,wireGenerator,generatorRequested,stopPlayback} from './practice-set.js?v=31aca34641';
+import {randomSource} from './generator.js?v=1f85de2264';
+import {generatorView,wireGenerator,generatorRequested,stopPlayback} from './practice-set.js?v=b2051e423c';
 
 if (window.self !== window.top) throw new Error('Open Systems-Lab in its own tab.');
 
@@ -18,10 +18,14 @@ const lessons=courses.map(c=>{
    const q=make(m,sample(m,randomSource('systems-workspace:'+m.id)));
    return {...q,hint:m.hint,mistake:m.mistake,rule:m.rule};
  });
- const x=cases.find(q=>q.week===c.week);
- fixed.unshift({id:'case-'+c.week,title:x.title,prompt:x.prompt,type:'selection',choices:x.choices,answers:x.answers.map(i=>x.choices[i]),hint:x.hint,mistake:x.mistake,rule:c.method,
- figure:{data:x.data},steps:x.marks});
- return fixed;
+ const conceptQuestions = cases.filter(q => q.week === c.week).map(q => ({
+   id:q.id, title:q.title, prompt:q.prompt, type:'selection', choices:q.choices,
+   answers:q.answers.map(i => q.choices[i]), hint:q.hint, mistake:q.mistake,
+   rule:c.method, figure:{data:q.data}, steps:q.marks
+ }));
+ // Keep the original exercise positions for returning students.
+ const [opening, ...additional] = conceptQuestions;
+ return [opening, ...fixed, ...additional];
 });
 function restore() {
  try {

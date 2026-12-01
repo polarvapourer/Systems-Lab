@@ -1,4 +1,4 @@
-import {courses,models,make,sample,levels} from './catalogue.js?v=49635bc92c';
+import {courses,models,make,sample,levels} from './catalogue.js?v=57b2fde6cc';
 export {levels};
 export const VERSION=2, subjects=courses.map(c=>c.name);
 export const defaultConfig={subject:'Mixed revision',level:'Mixed difficulty',count:10,seed:''};

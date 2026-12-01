@@ -37,5 +37,38 @@ export const cases=[
    mistake: 'A gateway can be the link destination while the packet inside addresses a different machine.',
    follow: 'A router forwards the request on another Ethernet link. Name two things that change and one destination that persists.',
    followAnswer: 'It builds a new Ethernet header and reduces IPv4 TTL. The destination IP address remains 198.51.100.9.'
+ },
+ {
+   id: 'prefix-metric', week: 11, title: 'Route two packets with overlapping prefixes',
+   data: ['Row A: 192.0.2.0/24 via router A, metric 10','Row B: 192.0.2.64/26 via router B, metric 50','Row C: 0.0.0.0/0 via router C, metric 1'],
+   prompt: 'Which forwarding decisions follow from this table?',
+   choices: ['192.0.2.86 goes via B','192.0.2.132 goes via A','The default wins for 192.0.2.86 because its metric is 1','198.51.100.86 goes via C'],
+   answers: [0,1,3],
+   tasks: ['Find the address range covered by row B.','Choose a route for each of 192.0.2.86 and 192.0.2.132.','Choose a route for 198.51.100.86 and explain the role of the default metric.'],
+   marks: ['The /26 fixes two bits of the final octet to 01. Its range is 192.0.2.64–192.0.2.127.',
+     'The .86 destination matches /26 and /24, so B wins. The .132 destination matches /24 and the default, so A wins.',
+     '198.51.100.86 matches only /0 and goes via C. Its low metric cannot override a longer matching prefix for either of the other packets.'],
+   hint: 'List rows that match the destination before looking at their metrics.',
+   mistake: 'A cheap route only helps after the destination-prefix lookup has selected comparable routes.',
+   follow: 'What changes between destinations 192.0.2.127 and 192.0.2.128?',
+   followAnswer: 'The first is the final address in B’s prefix. The second falls outside that block and uses A.'
+ },
+ {
+   id: 'http-trace', week: 11, title: 'Separate the TCP ACK from the HTTP result',
+   data: ['One established plaintext TCP connection. Three selected rows appear in time order.',
+     'A · client 49160 → server 80 · GET /reading HTTP/1.1',
+     'B · server 80 → client 49160 · TCP ACK covering the request bytes',
+     'C · server 80 → client 49160 · HTTP/1.1 404 Not Found'],
+   prompt: 'Which conclusions can you draw from this trace?',
+   choices: ['A asks the server for /reading','B confirms the resource exists','C gives the application’s result','The server sends the reply to client port 49160'],
+   answers: [0,2,3],
+   tasks: ['Identify the request method and resource.','Explain exactly what B confirms.','Interpret C and identify the client endpoint’s port.'],
+   marks: ['GET in row A requests the /reading resource.',
+     'Row B acknowledges receipt of the TCP bytes through the indicated point. It gives no HTTP result.',
+     'The 404 in C reports that the responder could not find the resource. The client receives the reply on port 49160.'],
+   hint: 'Read the protocol and direction in each row before interpreting its contents.',
+   mistake: 'TCP can deliver both a request and a 404 response successfully.',
+   follow: 'Suppose the exchange uses TLS and you have no decryption keys. Which of the path, packet timing and endpoint addresses can you read?',
+   followAnswer: 'Packet timing and endpoint addresses remain visible in this example. TLS encrypts the HTTP path.'
  }
-];
+].map(c => ({...c, id: c.id ?? 'case-' + c.week}));
