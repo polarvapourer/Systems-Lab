@@ -1,0 +1,32 @@
+#exam {max-width: 1140px}
+.exam-info {padding: 15px 19px; margin: 0 0 18px; border: 1px solid var(--rule); border-radius: 9px; background: #eff4ed}
+.exam-info summary, .feedback summary {cursor: pointer; font-weight: 650}
+.exam-info p, #exit-test p {line-height: 1.55; max-width: 76ch}
+.exam-info p:last-child {margin-bottom: 2px}
+#exit-test fieldset {border: 0; padding: 0; margin: 18px 0}
+#exit-test legend, .select-answer {font-weight: 650; margin: 0 0 7px}
+.decision, .tick-row {display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--rule); line-height: 1.45}
+.decision {justify-content: space-between}
+#exit-test select {background: white; border: 1px solid #849d8b; border-radius: 5px; padding: 7px; min-width: 100px}
+.select-answer {display: grid; gap: 9px; margin: 18px 0; justify-items: start}
+.tick-row input {width: 19px; height: 19px; accent-color: var(--green); flex-shrink: 0}
+.jump-grid {display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 5px}
+.jump-grid button {min-height: 38px}
+.jump-grid [aria-current=step] {border: 2px solid var(--green); background: #e7f1e6; font-weight: bold}
+.jump-key {font-size: .87rem; color: var(--muted)}
+.score {font: 600 2rem var(--mono); margin: 14px 0}
+.score small {font-size: 1rem}
+#exit-test table {border-collapse: collapse; width: 100%; text-align: left}
+#exit-test :is(th,td) {padding: 9px 7px; border-bottom: 1px solid var(--rule)}
+#exit-test :is(th,td):not(:first-child) {text-align: center}
+.table-scroll {overflow-x: auto}
+.review-week {margin-top: 14px; scroll-margin-top: 14px}
+.feedback {padding: 14px 0; border-bottom: 1px solid var(--rule)}
+.review-row {border-left: 3px solid var(--rule); padding: 6px 14px; margin: 14px 0}
+.review-row p {margin: 5px 0}
+.review-row a, #exit-test table a {color: var(--green)}
+@media(max-width: 560px) {
+ .decision {align-items: start}
+ .decision select {flex-shrink: 0}
+ #exit-test :is(th,td) {font-size: .87rem; padding: 8px 4px}
+}
