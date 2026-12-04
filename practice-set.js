@@ -1,7 +1,8 @@
+import {logExercise} from './attempt-store.js?v=cff0e60d88';
 import {guideLink} from './study.js?v=a3138211c4';
 import {defaultConfig,subjects,levels,generate,VERSION,configOK} from './generator.js?v=1f85de2264';
-import {figure,esc,icon} from './diagrams.js';
-import {guidanceCheckbox, guidanceEnabled} from './guided.js';
+import {figure,esc,icon} from './diagrams.js?v=9475838f34';
+import {guidanceCheckbox, guidanceEnabled} from './guided.js?v=9763fab3d1';
 const prefix = c => 'systems-generated-v' + c.version;
 const lastSetKey = 'systems-generated-last';
 const saved=(k)=>{try{return JSON.parse(localStorage.getItem(k));}catch{return null;}};
@@ -107,6 +108,7 @@ function check(){const q=deck[index],a=attempts[index];let correct=false;
   if(!correct)a.feedback=extra?'Recheck '+extra+'. '+q.steps[0]:'Your selections are correct so far. At least one more belongs in the answer.';
  }
  if(correct){a.solved=true;a.feedback='Correct. '+q.steps.at(-1);}
+ logExercise('Generator',q,q.choices?a.picks.join(', '):a.input,a.feedback);
 }
 function printSet(solutions){const el=document.createElement('section');el.id='printset';el.innerHTML='<h1>Systems-Lab · '+(solutions?'Worked solutions':'Practice questions')+'</h1><p>'+esc(cfg.subject)+' · '+esc(cfg.level)+' · Seed '+esc(cfg.seed)+'</p>'+deck.map((q,i)=>'<article><h2>'+(i+1)+'. '+esc(q.title)+'</h2><p>'+esc(q.prompt)+'</p>'+figure(q.figure)+(q.type==='selection'?'<p>Options: '+q.choices.map(esc).join(' · ')+'</p>':'')+(solutions?'<ol>'+q.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>':'<p>Answer: _____________________________________</p>')+'</article>').join('');document.body.append(el);window.addEventListener('afterprint',()=>el.remove(),{once:true});window.print();}
 export function wireGenerator(root){

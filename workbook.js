@@ -1,10 +1,11 @@
+import {logExercise} from './attempt-store.js?v=cff0e60d88';
 import {courses,levels,models,make,sample,bin} from './catalogue.js?v=57b2fde6cc';
 import {cases} from './cases.js?v=b8fd15641c';
-import {esc,figure} from './diagrams.js';
+import {esc,figure} from './diagrams.js?v=9475838f34';
 import {guidePage,guideLink,printGuide} from './study.js?v=a3138211c4';
-import {guidanceCheckbox,guidanceEnabled,saveGuidance} from './guided.js';
+import {guidanceCheckbox,guidanceEnabled,saveGuidance} from './guided.js?v=9763fab3d1';
 import {randomSource} from './generator.js?v=1f85de2264';
-import {generatorView,wireGenerator,generatorRequested,stopPlayback} from './practice-set.js?v=b2051e423c';
+import {generatorView,wireGenerator,generatorRequested,stopPlayback} from './practice-set.js?v=4740b50f7f';
 
 if (window.self !== window.top) throw new Error('Open Systems-Lab in its own tab.');
 
@@ -98,7 +99,7 @@ function explore(){
  figure(q.figure)+'<h3>'+esc(q.prompt)+'</h3><p class="message"><b>Result.</b> '+esc(Array.isArray(q.answer)?q.answer.join(', '):q.answer)+'</p><ol>'+q.steps.slice(1).map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>'+'<a href="'+esc(q.calcLink)+'">Try these inputs yourself</a></div></section><aside>'+fieldNotes({...q,rule:m.rule})+library()+'</aside></div>';
 }
 function progress(){
- return '<section class="guidecard"><span class="smallcap">Saved in this browser</span><h2>Your workspace progress</h2><p>Each exercise counts once when you answer it correctly. Select a topic to practise it again.</p>'+courses.map((c,i)=>{const n=lessons[i].filter(q=>saved.completed[q.id]).length;return '<div class="prow"><a href="'+pageURL(c.week,'practice')+'">'+esc(c.name)+'</a><span>'+n+' / '+lessons[i].length+' solved</span></div><progress max="'+lessons[i].length+'" value="'+n+'">'+n+'</progress>';}).join('')+'<div class="actions"><a href="exit-test.html">Open exit exam practice and results</a><a href="paper.html">Review a written paper</a><a href="quick.html#progress">Original first-check scores</a></div></section>';
+ return '<section class="guidecard"><span class="smallcap">Saved in this browser</span><h2>Your workspace progress</h2><p>Each exercise counts once when you answer it correctly. Select a topic to practise it again.</p>'+courses.map((c,i)=>{const n=lessons[i].filter(q=>saved.completed[q.id]).length;return '<div class="prow"><a href="'+pageURL(c.week,'practice')+'">'+esc(c.name)+'</a><span>'+n+' / '+lessons[i].length+' solved</span></div><progress max="'+lessons[i].length+'" value="'+n+'">'+n+'</progress>';}).join('')+'<div class="actions"><a href="history.html">Review attempt history</a><a href="exit-test.html">Open exit exam practice and results</a><a href="paper.html">Review a written paper</a><a href="quick.html#progress">Original first-check scores</a></div></section>';
 }
 function render(){
  const p=new URLSearchParams(location.search),hash=location.hash.slice(1);
@@ -144,7 +145,11 @@ root.addEventListener('click',e=>{
  if(currentPage!=='practice')return;
  const q=current(),a=attempt(q);
  if('choice' in d){const v=q.choices[Number(d.choice)];a.picks=a.picks.includes(v)?a.picks.filter(x=>x!==v):v==='None'?['None']:[...a.picks.filter(x=>x!=='None'),v];a.message='';}
- else if(d.action==='check')a.message=check(q,a);
+ else if(d.action==='check'){
+   a.message=check(q,a);
+   if(a.message!=='Enter a number first.' && a.message!=='Select an answer first.')
+     logExercise('Workspace',q,q.choices?a.picks.join(', '):a.input,a.message);
+ }
  else if(d.action==='hint')a.hint=!a.hint;
  else if(d.action==='solution')a.solution=!a.solution;
  else if(d.action==='advance'){

@@ -1,7 +1,8 @@
+import {logExercise} from './attempt-store.js?v=cff0e60d88';
 import {courses,models,make,sample} from './catalogue.js?v=57b2fde6cc';
 import {randomSource} from './generator.js?v=1f85de2264';
-import {esc,figure} from './diagrams.js';
-import {evaluateExpression} from './expression.js';
+import {esc,figure} from './diagrams.js?v=9475838f34';
+import {evaluateExpression} from './expression.js?v=1d56be1323';
 
 if (window.self !== window.top) throw new Error('Open Systems-Lab in its own tab.');
 
@@ -61,6 +62,7 @@ root.addEventListener('click',e=>{
    const q=run(),p=proposed.trim().replaceAll('−','-');
    const ok=Array.isArray(q.answer)?p.split(/[\s,]+/).sort().join('|').toLowerCase()===q.answer.slice().sort().join('|').toLowerCase():/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(p)&&Number(p)===q.answer;
    status=!p?'Enter a prediction first.':ok?'Correct.':'Check the inputs and try again, or reveal the steps.';
+   if(p) logExercise('Systems calculator',mode==='model'?q:{title:'Bitwise expression',prompt:width+' bits · '+expression},proposed,ok?'Correct. '+q.steps.at(-1):status);
  }else return;
  output();
 });

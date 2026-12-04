@@ -31,3 +31,8 @@
 !/exit-test.js
 !/exit-engine.js
 !/exit-scenarios.js
+!/attempt-store.js
+!/attempt-history.js
+!/history.css
+!/history.html
+!/exit-labs.js
