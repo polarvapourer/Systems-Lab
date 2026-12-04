@@ -1,6 +1,7 @@
+import {newAttemptId,saveRecord} from './attempt-store.js?v=cff0e60d88';
 
 import {questions, topics, modelDiagram, reviewTips, variationAnswers} from './paper-questions.js?v=b7c8b6c756';
-import {esc} from './diagrams.js';
+import {esc} from './diagrams.js?v=9475838f34';
 
 if (window.self !== window.top) throw new Error('Open Systems-Lab in its own tab.');
 
@@ -28,6 +29,7 @@ function validIds(ids) {
 
 function newSession(ids, style='study', guided=false, minutes=null) {
   return {
+    attemptId:newAttemptId(), startedAt:Date.now(),
     ids:ids.map(id => bank.get(id).id), index:0, style, guided, minutes, reviewing:false, attempts:new Map(),
     deadline:style === 'timed' ? Date.now() + minutes * 60000 : null,
   };
@@ -54,6 +56,7 @@ function readState() {
           });
         }
         return {
+          attemptId:saved.attemptId || newAttemptId(), startedAt:saved.startedAt ?? null,
           ids:saved.ids.map(id => bank.get(id).id), index:Number(saved.index), style:timed ? 'timed' : 'study',
           guided:saved.guided === true, reviewing:saved.reviewing === true,
           minutes:timed ? Number(saved.minutes) : null, deadline:timed ? saved.deadline : null, attempts,
@@ -67,11 +70,25 @@ function readState() {
 }
 
 function save() {
+  if(state) recordPaper();
   try { localStorage.setItem(storageKey, JSON.stringify({...state, attempts:Object.fromEntries(state.attempts)})); } catch {
     // Printing and the current attempt still work in this browser session.
   }
 }
 
+function recordPaper() {
+  const {completed,marked}=progressLabel();
+  const review=state.style==='study'||state.reviewing;
+  const result=completed+'/'+state.ids.length+' attempted'+(review?' · '+marked+'/'+totalMarks()+' self-awarded marks':'');
+  const rows=state.ids.map((id,i)=>{
+    const q=bank.get(id),a=state.attempts.get(id);
+    const details=[...q.data,...q.tasks,a?.done?'Marked as attempted':'Unattempted'];
+    if(review && (a?.done||a?.marks.length))details.push((a?.marks.length??0)+'/'+q.marks.length+' self-awarded marks');
+    return {label:(i+1)+'. '+q.title,details};
+  });
+  saveRecord('written-'+state.attemptId,{kind:'paper',source:'Paper practice',date:state.startedAt,
+    title:state.style==='timed'?'Timed written paper':'Untimed written paper',result,rows});
+}
 function shuffle(items) {
   const result = [...items];
   for (let i = result.length - 1; i > 0; i--) {
@@ -100,6 +117,7 @@ function start(form) {
 
 function openPaper(session) {
   stopPlayback();
+  if (state) recordPaper();
   state = session;
   pendingShared = null;
   showingReview = false;
