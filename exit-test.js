@@ -2,6 +2,8 @@ import {newAttemptId,saveRecord} from './attempt-store.js?v=cff0e60d88';
 import {mixedTest, retry, mark, totals, courses, sections} from './exit-engine.js?v=55b69a2ec1';
 import {esc} from './diagrams.js?v=9475838f34';
 
+if (window.self !== window.top) throw new Error('Open Systems-Lab in its own tab.');
+
 const root = document.getElementById('exit-test');
 const key = 'systems-lab-exit-practice-v1';
 const standardMinutes = 120;
@@ -120,7 +122,7 @@ function controls(q, answer) {
     const data=q.data.map(x=>'<p>'+esc(x)+'</p>').join('');
     return (data?'<div class="paper-given">'+data+'</div>':'')+'<fieldset><legend>Complete each part</legend>'+q.parts.map(p=>{
       const value=answer?.[p.index]??'';
-      const attrs=' data-input="parts" data-row="'+p.index+'"';
+      const attrs=' data-input="parts" data-row="'+esc(p.index)+'"';
       return '<label class="decision">'+esc(p.skill)+(p.choices?'<select'+attrs+'>'+option('','Choose…',!value)+p.choices.map(v=>option(v,v,value===v)).join('')+'</select>':
         '<input type="text" maxlength="120" autocomplete="off" spellcheck="false"'+attrs+' value="'+esc(value)+'">')+'</label>';
     }).join('')+'</fieldset>';
@@ -133,16 +135,16 @@ function controls(q, answer) {
   return '<fieldset><legend>' + (ticks ? 'Tick every statement supported by the scenario.' : 'Decide whether each statement is true.') + '</legend>' +
     q.statements.map(row => {
       const i = row.index;
-      if (ticks) return '<label class="tick-row"><input type="checkbox" data-input="ticks" value="' + i + '"' +
+      if (ticks) return '<label class="tick-row"><input type="checkbox" data-input="ticks" value="' + esc(i) + '"' +
         (answer?.includes(i) ? ' checked' : '') + '><span>' + esc(row.text) + '</span></label>';
-      return '<label class="decision">' + esc(row.text) + '<select data-input="rows" data-row="' + i + '">' +
+      return '<label class="decision">' + esc(row.text) + '<select data-input="rows" data-row="' + esc(i) + '">' +
         option('', 'Choose…', answer?.[i] == null) + option('yes','Yes',answer?.[i] === true) + option('no','No',answer?.[i] === false) + '</select></label>';
     }).join('') + '</fieldset>';
 }
 function question(test) {
   const q = test.questions[position];
   return '<div class="workspace"><section class="panel"><div class="panelhead"><span class="smallcap">' + (active === 'target' ? 'Targeted retry' : 'Mixed test') +
-    (q.group == null?'':' · '+esc(sections[q.group]))+' · ' + (position+1) + ' of ' + test.questions.length + '</span></div><div class="panelbody"><h2 tabindex="-1">Week ' + q.week + ' · ' + esc(q.title??titles.get(q.week)) +
+    (q.group == null?'':' · '+esc(sections[q.group]))+' · ' + (position+1) + ' of ' + test.questions.length + '</span></div><div class="panelbody"><h2 tabindex="-1">Week ' + esc(q.week) + ' · ' + esc(q.title??titles.get(q.week)) +
     '</h2><p class="stem">' + esc(q.stem) + '</p>' + (test.checked?.[position]?detail(q,test.answers[position],position,true):controls(q,test.answers[position])) + '<div class="actions">' +
     (test.immediate && !test.checked?.[position]?btn('feedback','Check this question'):'') +
     btn('flag',test.flags?.[position]?'Remove flag':'Flag question') + (test.deadline?btn('pause','Pause test'):'') +
@@ -189,8 +191,8 @@ function result(test) {
     '</p><div class="actions">' + (targets.length ? btn('retry','Retry missed and skipped skills',true) : '') + btn('setup','Set up a new timed exam') +
     (active === 'target' ? btn('full','View original mixed result') : state.target ? btn('target','Open latest targeted retry') : '') +
     '</div><p><a href="history.html">View attempt history</a></p>'+sectionScores(test)+'<h3>Topic breakdown</h3><div class="table-scroll"><table><thead><tr><th>Topic</th><th>Correct</th><th>Incorrect</th><th>Skipped</th></tr></thead><tbody>' +
-    topics.map(t => '<tr><th scope="row"><a href="#week-' + t.week + '">' + esc(titles.get(t.week)) + '</a></th><td>' + t.right + '</td><td>' + t.missed + '</td><td>' + t.skipped + '</td></tr>').join('') +
-    '</tbody></table></div></section>' + topics.map(t => '<section class="panel panelbody review-week" id="week-' + t.week + '"><h2>Week ' + t.week + ' · ' + esc(titles.get(t.week)) +
+    topics.map(t => '<tr><th scope="row"><a href="#week-' + esc(t.week) + '">' + esc(titles.get(t.week)) + '</a></th><td>' + t.right + '</td><td>' + t.missed + '</td><td>' + t.skipped + '</td></tr>').join('') +
+    '</tbody></table></div></section>' + topics.map(t => '<section class="panel panelbody review-week" id="week-' + esc(t.week) + '"><h2>Week ' + esc(t.week) + ' · ' + esc(titles.get(t.week)) +
     '</h2>' + test.questions.map((q,i) => q.week === t.week ? detail(q,test.answers[i],i) : '').join('') + '</section>').join('');
 }
 function render(moveFocus = true) {

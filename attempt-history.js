@@ -1,6 +1,8 @@
 import {esc} from './diagrams.js?v=9475838f34';
 import {historyPrefix,readRecords} from './attempt-store.js?v=cff0e60d88';
 
+if (window.self !== window.top) throw new Error('Open Systems-Lab in its own tab.');
+
 const list=document.getElementById('attempts');
 const filter=document.getElementById('attemptKind');
 const more=document.getElementById('moreAttempts');
