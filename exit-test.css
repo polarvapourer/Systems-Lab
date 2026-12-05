@@ -1,4 +1,5 @@
 #exam {max-width: 1140px}
+#exam footer {font-size: 12px}
 .exam-info {padding: 15px 19px; margin: 0 0 18px; border: 1px solid var(--rule); border-radius: 9px; background: #eff4ed}
 .exam-info summary, .feedback summary {cursor: pointer; font-weight: 650}
 .exam-info p, #exit-test p {line-height: 1.55; max-width: 76ch}
