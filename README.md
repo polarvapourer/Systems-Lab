@@ -17,3 +17,7 @@ The workbook opens on the concept guide. Choose a teaching week and switch betwe
 The generator and paper practice adapt the interaction patterns and code from [Discrete Lab](https://github.com/polarvapourer/discrete-lab). These ECS404U exercises and suggested marks are independent student revision material.
 
 For local development, serve the repository root with a static web server. GitHub Pages serves the same static files. The root .gitignore allows only explicitly named public files. Original module documents are kept outside this repository.
+
+## License
+
+[MIT License](https://github.com/polarvapourer/Systems-Lab/blob/main/LICENSE)
