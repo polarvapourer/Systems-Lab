@@ -1,5 +1,5 @@
 import {newAttemptId,saveRecord} from './attempt-store.js?v=cff0e60d88';
-import {mixedTest, retry, mark, totals, courses, sections} from './exit-engine.js?v=55b69a2ec1';
+import {mixedTest, retry, mark, totals, courses, sections} from './exit-engine.js?v=9d2f4a61be';
 import {esc} from './diagrams.js?v=9475838f34';
 
 if (window.self !== window.top) throw new Error('Open Systems-Lab in its own tab.');
@@ -120,7 +120,7 @@ const option = (value, label, chosen) => '<option value="' + esc(value) + '"' + 
 function controls(q, answer) {
   if (q.format === 'parts') {
     const data=q.data.map(x=>'<p>'+esc(x)+'</p>').join('');
-    return (data?'<div class="paper-given">'+data+'</div>':'')+'<fieldset><legend>Complete each part</legend>'+q.parts.map(p=>{
+    return (data?'<div class="paper-given'+(q.mono?' mono':'')+'">'+data+'</div>':'')+'<fieldset><legend>Complete each part</legend>'+q.parts.map(p=>{
       const value=answer?.[p.index]??'';
       const attrs=' data-input="parts" data-row="'+esc(p.index)+'"';
       return '<label class="decision">'+esc(p.skill)+(p.choices?'<select'+attrs+'>'+option('','Choose…',!value)+p.choices.map(v=>option(v,v,value===v)).join('')+'</select>':
@@ -132,7 +132,7 @@ function controls(q, answer) {
       option('','Choose…', answer == null) + q.choices.map(v => option(v, v, answer === v)).join('') + '</select></label>';
   }
   const ticks = q.format === 'ticks';
-  return '<fieldset><legend>' + (ticks ? 'Tick every statement supported by the scenario.' : 'Decide whether each statement is true.') + '</legend>' +
+  return '<fieldset><legend>' + (ticks ? (q.family ? 'Tick every true statement.' : 'Tick every statement supported by the scenario.') : 'Decide whether each statement is true.') + '</legend>' +
     q.statements.map(row => {
       const i = row.index;
       if (ticks) return '<label class="tick-row"><input type="checkbox" data-input="ticks" value="' + esc(i) + '"' +
@@ -167,7 +167,7 @@ function detail(q, answer, i, expanded=false) {
   const right = rows.filter(r => r.correct).length;
   return '<details class="feedback"' + (right === rows.length && !expanded ? '' : ' open') + '><summary>Question ' + (i+1) + ' · ' + esc(q.title ?? titles.get(q.week)) +
     ' (' + right + '/' + rows.length + ')</summary><p>' + esc(q.stem) + '</p>' +
-    (q.data ? '<div class="paper-given">' + q.data.map(d => '<p>' + esc(d) + '</p>').join('') + '</div>' : '') +
+    (q.data?.length ? '<div class="paper-given' + (q.mono ? ' mono' : '') + '">' + q.data.map(d => '<p>' + esc(d) + '</p>').join('') + '</div>' : '') +
     rows.map(r => '<div class="review-row"><strong>' + esc(r.text ?? r.skill) + '</strong><p>' +
       (r.correct ? 'Correct' : r.chosen === null ? 'Skipped' : 'Incorrect') + ' · Your answer: ' + esc(display(r.chosen)) + ' · Expected: ' + esc(display(r.expected)) +
       '</p><p>' + esc(r.why) + '</p>' + (!r.correct && q.tip ? '<p>' + esc(q.tip) + '</p>' : '') +
@@ -197,7 +197,7 @@ function result(test) {
 }
 function render(moveFocus = true) {
   const test = state[active];
-  if (screen === 'start') root.innerHTML = '<section class="panel panelbody"><h2>Try a mixed test</h2><p>This practice paper has 17 original lab-style questions in four sections: four on Computer Architecture, four on Digital Representation, four on Assembly Language and five on Networks. Some questions have several parts. Enter values, select answers and read short traces. The timer keeps running when you close the page unless you select Pause test. When time runs out, the app marks your saved answers.</p><p>Each answer field or statement earns one practice mark. On a tick-box question, leaving a false statement unticked earns its mark once you select an answer. Leaving the whole question blank scores zero.</p><p>After submission, see your score by topic, read the working and retry the skills you missed.</p>' + startControls() + (state.full?.submitted ? btn('full','Back to mixed result') : '') + '</section>';
+  if (screen === 'start') root.innerHTML = '<section class="panel panelbody"><h2>Try a mixed test</h2><p>This practice paper follows the layout of the QM+ Practice Exit Test: 17 questions in four sections, with four on Computer Architecture, four on Digital Representation, four on Assembly Language and five on Networks. Every question is newly generated, so a new attempt never repeats one you have already seen. The Networks questions share one example packet capture. The timer keeps running when you close the page unless you select Pause test. When time runs out, the app marks your saved answers.</p><p>Each answer field or statement earns one practice mark. On a tick-box question, leaving a false statement unticked earns its mark once you select an answer. Leaving the whole question blank scores zero.</p><p>After submission, see your score by topic, read the working and retry the skills you missed.</p>' + startControls() + (state.full?.submitted ? btn('full','Back to mixed result') : '') + '</section>';
   if (screen === 'question') {root.innerHTML = question(test); refreshCounts();}
   if (screen === 'paused') root.innerHTML='<section class="panel panelbody"><h2 tabindex="-1">Test paused</h2><p>'+duration(test.pausedMs)+' remaining. Your answers and flags are saved.</p>'+btn('resume','Resume test',true)+'</section>';
   if (screen === 'check') root.innerHTML = checkPage(test);

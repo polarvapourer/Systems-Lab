@@ -1,4 +1,5 @@
 // Each family describes an original exercise. Row IDs stay stable when inputs change.
+import {paperFamilies} from './exit-paper.js?v=7c41e0a2d9';
 const bit = n => Number(Boolean(n));
 const hex = n => n.toString(16).toUpperCase().padStart(2,'0');
 const bin = n => n.toString(2).padStart(8,'0');
@@ -134,8 +135,13 @@ export const families = {
       ['Frame '+k+' | UDP | DNS query','Frame '+(k+1)+' | TCP '+port+' → 80 | ACK','Frame '+(k+3)+' | TCP '+port+' → 80 | HTTP GET /index','Frame '+(k+4)+' | TCP 80 → '+port+' | HTTP 200 OK']];
   }
 };
-export function labQuestion(family, seed, indices) {
-  const [week,section,title,stem,fields,data=[]] = families[family](seed);
+Object.assign(families, paperFamilies);
+export function labQuestion(family, seed, indices, trace) {
+  const spec = families[family](seed, trace);
+  const {week,section,title,stem,fields,data=[],mono=false,ticks=false} = Array.isArray(spec) ?
+    {week:spec[0],section:spec[1],title:spec[2],stem:spec[3],fields:spec[4],data:spec[5]} : spec;
+  if (ticks) return {week,section,title,stem,data,mono,format:'ticks',family,seed,
+    statements:fields.map((f,index)=>({...f,index,section,skill:title}))};
   const parts = fields.map((f,index)=>({...f,index,section})).filter(f=>!indices || indices.includes(f.index));
-  return {week,section,title,stem,data,format:'parts',family,seed,parts};
+  return {week,section,title,stem,data,mono,format:'parts',family,seed,parts};
 }
