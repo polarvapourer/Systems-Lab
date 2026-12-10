@@ -41,3 +41,12 @@
 .exam-info details {padding:.65rem 0;border-top:1px solid var(--rule)}
 .paper-given p {white-space:pre-wrap}
 .paper-given.mono p {font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:.92em}
+
+@media screen{
+.exam-info{background:var(--surface)}
+#exit-test select,.decision input[type=text]{background:var(--surface2);border-color:var(--field);color:#e6edf7}
+.jump-grid [aria-current=step]{background:var(--select);border-color:var(--green)}
+.review-row{border-left-color:var(--accentline)}
+#exam-timing{background:#132a4d;color:#eef3fb;border:1px solid var(--accentline)}
+#exam-minutes{background:var(--surface2);border:1px solid var(--field);color:#e6edf7}
+}

@@ -10,3 +10,5 @@
 .history-entry p {line-height:1.5;white-space:pre-wrap}
 .history-question {border-top:1px solid var(--rule);padding:.65rem 0}
 .history-question summary {font-weight:600}
+
+@media screen{.history-entry{background:var(--surface)}.history select{background:var(--surface2);color:#e6edf7;border:1px solid var(--field)}}

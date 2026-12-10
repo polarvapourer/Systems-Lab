@@ -56,3 +56,11 @@
 .paper-review-group .qstate{font-size:12px;text-align:right}
 
 @media print{#paperPrint .paper-diagram svg{max-height:42mm}#paperPrint .paper-diagram figcaption{font-size:10pt}}
+
+@media screen{
+.paper-hero{background:#132a4d;border:1px solid #23406b}.paper-hero p{color:#cfdbee}
+.paper-form select,.paper-form input[type=number]{background:var(--surface2);border-color:var(--field);color:#e6edf7}
+.paper-sidebar .qrow[aria-current=true]{background:var(--select);color:#eef3fb}
+.paper-given{background:var(--inset);border-color:var(--rule)}
+.paper-marklist input{accent-color:var(--green)}
+}
