@@ -1,6 +1,7 @@
 #exam {max-width: 1140px}
 #exam footer {font-size: 12px}
 .feedback summary {cursor: pointer; font-weight: 650}
+#exit-test p {line-height: 1.55; max-width: 76ch}
 #exit-test fieldset {border: 0; padding: 0; margin: 18px 0}
 #exit-test legend, .select-answer {font-weight: 650; margin: 0 0 7px}
 .decision, .tick-row {display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--rule); line-height: 1.45}
