@@ -93,3 +93,4 @@ dialog{background:var(--surface);border-color:var(--field);color:#e6edf7}dialog:
 @media screen and (max-width:700px){footer{font-size:12px}.hero .eyebrow{font-size:12px}}
 
 .eyebrow,.kicker,.smallcap,.answerlabel,.boardtop,.signalboard figcaption{text-transform:none;letter-spacing:0}
+.brand{white-space:nowrap}
