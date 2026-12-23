@@ -1,5 +1,5 @@
 import {newAttemptId,saveRecord} from './attempt-store.js?v=cff0e60d88';
-import {mixedTest, retry, mark, totals, courses, sections} from './exit-engine.js?v=9d2f4a61be';
+import {mixedTest, retry, mark, totals, courses, sections} from './exit-engine.js?v=cb552b868b';
 import {esc} from './diagrams.js?v=9475838f34';
 
 if (window.self !== window.top) throw new Error('Open Systems-Lab in its own tab.');
@@ -197,7 +197,7 @@ function result(test) {
 }
 function render(moveFocus = true) {
   const test = state[active];
-  if (screen === 'start') root.innerHTML = '<section class="panel panelbody"><h2>Try a mixed test</h2><p>This practice paper follows the layout of the QM+ Practice Exit Test: 17 questions in four sections, with four on Computer Architecture, four on Digital Representation, four on Assembly Language and five on Networks. Every question is newly generated, so a new attempt never repeats one you have already seen. The Networks questions share one example packet capture. The timer keeps running when you close the page unless you select Pause test. When time runs out, the app marks your saved answers.</p><p>Each answer field or statement earns one practice mark. On a tick-box question, leaving a false statement unticked earns its mark once you select an answer. Leaving the whole question blank scores zero.</p><p>After submission, see your score by topic, read the working and retry the skills you missed.</p>' + startControls() + (state.full?.submitted ? btn('full','Back to mixed result') : '') + '</section>';
+  if (screen === 'start') root.innerHTML = '<section class="panel panelbody"><h2>Try a mixed test</h2><p>Each practice paper has 17 questions in four sections, with four on Computer Architecture, four on Digital Representation, four on Assembly Language and five on Networks. Every question is newly generated, and ones you have already seen are avoided where possible. The Networks questions share one example packet capture. The timer keeps running when you close the page unless you select Pause test. When time runs out, the app marks your saved answers.</p><p>Each answer field or statement earns one practice mark. On a tick-box question, leaving a false statement unticked earns its mark once you select an answer. Leaving the whole question blank scores zero.</p><p>After submission, see your score by topic, read the working and retry the skills you missed.</p>' + startControls() + (state.full?.submitted ? btn('full','Back to mixed result') : '') + '</section>';
   if (screen === 'question') {root.innerHTML = question(test); refreshCounts();}
   if (screen === 'paused') root.innerHTML='<section class="panel panelbody"><h2 tabindex="-1">Test paused</h2><p>'+duration(test.pausedMs)+' remaining. Your answers and flags are saved.</p>'+btn('resume','Resume test',true)+'</section>';
   if (screen === 'check') root.innerHTML = checkPage(test);
@@ -264,7 +264,8 @@ root.addEventListener('click', e => {
   else return;
   state[active].position = position;
   persist();
-  render();
+  render(action !== 'flag');
+  if (action === 'flag') root.querySelector('[data-action="flag"]').focus();
 });
 root.addEventListener('submit', e => {
   if (e.target.id !== 'start-exam') return;

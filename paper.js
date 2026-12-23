@@ -1,6 +1,6 @@
 import {newAttemptId,saveRecord} from './attempt-store.js?v=cff0e60d88';
 
-import {questions, topics, modelDiagram, reviewTips, variationAnswers} from './paper-questions.js?v=b7c8b6c756';
+import {questions, topics, modelDiagram, reviewTips, variationAnswers} from './paper-questions.js?v=03167f6f7f';
 import {esc} from './diagrams.js?v=9475838f34';
 
 if (window.self !== window.top) throw new Error('Open Systems-Lab in its own tab.');
@@ -19,8 +19,15 @@ let setup = !state || Boolean(pendingShared);
 let replacing = false;
 let shareMessage = '';
 let fileError = '';
+let badLink = Boolean(sharedSelection) && !sharedIds;
 let showingReview = false;
 let playback = null;
+
+if (badLink) {
+  const message = 'That paper link is not valid. Nothing was changed.';
+  if (setup) fileError = message;
+  else shareMessage = message;
+}
 
 function validIds(ids) {
   return Array.isArray(ids) && ids.length > 0 && ids.length <= questions.length &&
@@ -270,7 +277,7 @@ function paperPage() {
       ${canReview ? '<button class="secondary" data-action="review">Review progress</button>' : ''}
       <button class="ghost" data-action="new">New paper</button>
     </div>
-    ${shareMessage ? `<p id="shareMessage" class="message good" role="status"></p>` : ''}
+    ${shareMessage ? `<p id="shareMessage" class="message${badLink ? '' : ' good'}" role="status"></p>` : ''}
     <div class="workspace paper-layout">
       <section class="panel paper-page">
         <div class="panelhead paper-panelhead">
@@ -483,6 +490,7 @@ view.addEventListener('click', async event => {
     return;
   }
   if (action === 'share') {
+    badLink = false;
     stopPlayback();
     const url = new URL(location.pathname, location.origin);
     url.searchParams.set('set', state.ids.join(','));

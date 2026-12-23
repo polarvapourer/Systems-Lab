@@ -2,10 +2,10 @@ import {logExercise} from './attempt-store.js?v=cff0e60d88';
 import {courses,levels,models,make,sample,bin} from './catalogue.js?v=57b2fde6cc';
 import {cases} from './cases.js?v=b8fd15641c';
 import {esc,figure} from './diagrams.js?v=9475838f34';
-import {guidePage,guideLink,printGuide} from './study.js?v=a3138211c4';
+import {guidePage,guideLink,printGuide} from './study.js?v=fd108c6693';
 import {guidanceCheckbox,guidanceEnabled,saveGuidance} from './guided.js?v=9763fab3d1';
 import {randomSource} from './generator.js?v=1f85de2264';
-import {generatorView,wireGenerator,generatorRequested,stopPlayback} from './practice-set.js?v=4740b50f7f';
+import {generatorView,wireGenerator,generatorRequested,stopPlayback} from './practice-set.js?v=bd762d474c';
 
 if (window.self !== window.top) throw new Error('Open Systems-Lab in its own tab.');
 
@@ -102,6 +102,12 @@ function progress(){
  return '<section class="guidecard"><span class="smallcap">Saved in this browser</span><h2>Your workspace progress</h2><p>Each exercise counts once when you answer it correctly. Select a topic to practise it again.</p>'+courses.map((c,i)=>{const n=lessons[i].filter(q=>saved.completed[q.id]).length;return '<div class="prow"><a href="'+pageURL(c.week,'practice')+'">'+esc(c.name)+'</a><span>'+n+' / '+lessons[i].length+' solved</span></div><progress max="'+lessons[i].length+'" value="'+n+'">'+n+'</progress>';}).join('')+'<div class="actions"><a href="history.html">Review attempt history</a><a href="exit-test.html">Open exit exam practice and results</a><a href="paper.html">Review a written paper</a><a href="quick.html#progress">Original first-check scores</a></div></section>';
 }
 function render(){
+ const held=document.activeElement;
+ const mark=root.contains(held)&&(held.id?'#'+held.id:Object.entries(held.dataset).map(([k,v])=>'[data-'+k+'="'+v+'"]')[0]);
+ draw();
+ if(mark&&currentPage!=='generator')root.querySelector(mark)?.focus({preventScroll:true});
+}
+function draw(){
  const p=new URLSearchParams(location.search),hash=location.hash.slice(1);
  if(hash==='paper'){location.replace('paper.html');return;}
  if(hash==='explore' && !p.has('week')){location.replace('quick.html#explore');return;}

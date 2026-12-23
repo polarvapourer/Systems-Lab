@@ -1,5 +1,5 @@
 // Each family describes an original exercise. Row IDs stay stable when inputs change.
-import {paperFamilies} from './exit-paper.js?v=7c41e0a2d9';
+import {paperFamilies} from './exit-paper.js?v=59cea192d9';
 const bit = n => Number(Boolean(n));
 const hex = n => n.toString(16).toUpperCase().padStart(2,'0');
 const bin = n => n.toString(2).padStart(8,'0');

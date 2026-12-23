@@ -1,4 +1,4 @@
-import {networkGuides} from './network-guides.js?v=73aa158ff0';
+import {networkGuides} from './network-guides.js?v=81acbb1ad3';
 
 export const guides = [
   {
@@ -247,7 +247,7 @@ export const guides = [
       },
       {
         "title": "Explain how feedback holds one bit",
-        "text": "A combinational circuit settles to an output fixed by its present inputs. In a sequential circuit, earlier inputs can affect the present output. The course notes cross-connect two NAND gates. With controls A,B, the outputs are C = NAND(A,D) and D = NAND(B,C). D is the stored bit in this diagram.",
+        "text": "A combinational circuit settles to an output fixed by its present inputs. In a sequential circuit, earlier inputs can affect the present output. The course notes cross-connect two NAND gates. With controls A,B, the outputs are C = NAND(A,D) and D = NAND(B,C). D is the stored bit in this diagram. A circuit that holds a bit like this is a latch. A flip-flop goes further and changes its bit only on a clock edge.",
         "example": "Trace controls (A,B) = 10, then 11, then 01, then 11.",
         "steps": [
           "At 10, B = 0 forces D = 1. A = 1 and D = 1 force C = 0. At 11 the complementary pair sustains itself, so reading D gives 1.",
@@ -342,7 +342,7 @@ export const guides = [
       },
       {
         "title": "Separate disk latency and bandwidth",
-        "text": "Later slides. A magnetic disk head seeks to a track, waits for the required sector to rotate into place and then transfers the bytes. Latency measures the wait for a response. Bandwidth measures data transferred per unit time once transfer proceeds. Many short random reads can spend most of their time positioning the head.",
+        "text": "A hard disk has one or more spinning platters coated in magnetic material. Each surface is divided into circular tracks and each track into sectors, with a read/write head on a moving arm. Later slides. A magnetic disk head seeks to a track, waits for the required sector to rotate into place and then transfers the bytes. Latency measures the wait for a response. Bandwidth measures data transferred per unit time once transfer proceeds. Many short random reads can spend most of their time positioning the head.",
         "example": "A 6,000 rpm disk has a 5 ms average seek. Estimate the average positioning time, assuming uniformly placed sectors.",
         "steps": [
           "6,000/60 = 100 revolutions per second. One revolution takes 10 ms, so the average rotational wait is 5 ms.",
@@ -701,7 +701,7 @@ export const guides = [
       },
       {
         "title": "Moving a variable between memory and the CPU",
-        "text": "Each address identifies one byte. A halfword uses two bytes and a word uses four. An ordinary lw or sw needs a word-aligned address. Effective address equals the value in the base register plus a signed offset in bytes. A load copies memory into a register; a store copies a register back to memory. lbu and lhu zero-extend shorter unsigned values.",
+        "text": "Each address identifies one byte. A halfword uses two bytes and a word uses four. An ordinary lw or sw needs a word-aligned address. Effective address equals the value in the base register plus a signed offset in bytes. A load copies memory into a register; a store copies a register back to memory. lbu and lhu zero-extend shorter unsigned values. MIPS is a load/store architecture: arithmetic works only on registers, so a value in memory is loaded first and stored afterwards to keep the result.",
         "example": "A variable at 12($s0) contains 18. $s0 = 0x10010000. Increase the stored variable by three.",
         "steps": [
           "lw $t0,12($s0) reads the word at 0x1001000C into $t0. Memory still contains 18.",
@@ -840,7 +840,7 @@ export const guides = [
       {
         "title": "Why a stack frame has two useful pointers",
         "text": "A frame reserves storage for one active invocation. A prologue can lower $sp, save the previous $fp and give $fp a stable starting address for local slots. An epilogue restores saved registers and raises $sp to its entry value. As different invocations have different frame bases, identical offsets can refer to different variables. A simple leaf function can often omit this machinery when optimised.",
-        "example": "A square function enters with $sp = 0x2000 and $a0 = 6. It follows the lecture’s eight-byte frame convention.",
+        "example": "A square function enters with $sp = 0x2000 and $a0 = 6. It uses an eight-byte frame that holds the saved $fp.",
         "steps": [
           "Subtract 8 from $sp. The reserved range is 0x1FF8–0x1FFF. Store the caller’s $fp at 4($sp), address 0x1FFC. Set $fp to 0x1FF8.",
           "The argument home slot 8($fp) begins at 0x2000. It belongs to space provided by the caller, above the eight bytes just reserved. Spill 6 there if the compiled code requests it.",
@@ -851,32 +851,32 @@ export const guides = [
       {
         "title": "A function that calls another function",
         "text": "A non-leaf function has two different return points to track. Saving its incoming $ra protects the route back to its caller. A new jal sets a temporary route back into the current function. A returned result in $v0 can also be overwritten by later instructions, so keep any result still needed in a safe register or local slot.",
-        "example": "Trace discriminant(2,5,3), using the lecture’s square(b) call to calculate b² − 4ac.",
+        "example": "Trace total(40,3,7), which calls double(x) to double 40 before adding 3 and 7.",
         "steps": [
-          "On entry $a0, $a1 and $a2 contain 2, 5 and 3. Preserve the incoming $ra and live arguments. Move b into $a0 because square has one argument.",
-          "jal square replaces $ra. square returns 25 in $v0 to the instruction sequence following the call. Save that value before reusing $v0.",
-          "Compute a × c = 6. Shifting left two bits gives 24. Subtract this from 25 to get 1 in $v0.",
-          "Restore the original $ra from the current frame, restore $fp and $sp, and return to the outer caller. Without restoring the link, jr would jump back inside discriminant."
+          "On entry $a0, $a1 and $a2 contain 40, 3 and 7. Preserve the incoming $ra and the two arguments still needed, 3 and 7. $a0 already holds the one argument double takes.",
+          "jal double replaces $ra. double returns 80 in $v0 to the instruction sequence following the call.",
+          "Reload 3 and 7 from the frame and add them to the result, leaving 90 in $v0.",
+          "Restore the original $ra from the current frame, restore $fp and $sp, and return to the outer caller. Without restoring the link, jr would jump back inside total."
         ]
       },
       {
         "title": "Objects, fields and the hidden this argument",
-        "text": "One method body can operate on many objects because each call passes the address of the particular object. In the compiled Rectangle example, the constructor receives this in $a0, height in $a1 and width in $a2. Each instance holds its own two words; the method instructions live in the text segment. Source-level private fields are enforced by the language implementation; a basic MIPS load has no private-field flag.",
-        "example": "A simple Rectangle begins at 0x2400, with height 5 and width 8.",
+        "text": "One method body can operate on many objects because each call passes the address of the particular object. Take a small Parcel class. Its compiled constructor receives this in $a0, the item count in $a1 and the mass of one item in $a2. Each instance holds its own two words; the method instructions live in the text segment. Source-level private fields are enforced by the language implementation; a basic MIPS load has no private-field flag.",
+        "example": "A Parcel object begins at 0x3100, holding 6 items of 35 g each.",
         "steps": [
-          "The constructor stores 5 at 0($a0), address 0x2400, and 8 at 4($a0), address 0x2404. These offsets belong to this compiled layout.",
-          "area receives the same object address. A word load from each offset gets the dimensions; multiplying them returns 40 in $v0.",
+          "The constructor stores 6 at 0($a0), address 0x3100, and 35 at 4($a0), address 0x3104. These offsets belong to this compiled layout.",
+          "totalMass receives the same object address. A word load from each offset gets the two fields; multiplying them returns 210 in $v0.",
           "A saved copy of this at 8($fp) is a stack slot holding a pointer. Accessing the field requires following the pointer and applying the field offset."
         ]
       },
       {
         "title": "Pointers, arrays and object lifetime",
-        "text": "In C and C++, &x produces the address of x, while *p accesses the object at the address stored in p. Array elements occupy consecutive storage. In many expressions an array converts to a pointer to its first element. A local C++ Rectangle can live in a stack frame; a dynamically allocated object has a separately managed lifetime. Java references allow access to objects without exposing raw addresses or C-style pointer arithmetic. A copied reference can refer to the same object as the original.",
+        "text": "In C and C++, &x produces the address of x, while *p accesses the object at the address stored in p. Array elements occupy consecutive storage. In many expressions an array converts to a pointer to its first element. A local C++ object can live in a stack frame; a dynamically allocated object has a separately managed lifetime. Java references allow access to objects without exposing raw addresses or C-style pointer arithmetic. A copied reference can refer to the same object as the original.",
         "example": "Which base should you use?",
         "steps": [
           "For word array A beginning at 0x2500, element 6 starts at 0x2500 + 6 × 4 = 0x2518. For a byte string, element 6 starts only six bytes after its base.",
           "For a local slot, start from the current frame base. For a field, start from the object’s address. Computing either address does not allocate an object.",
-          "A local reference and the object it reaches may have different lifetimes. The eight-byte Rectangle drawing describes the lecture’s simple C++ layout; a Java runtime can have object headers and alignment padding."
+          "A local reference and the object it reaches may have different lifetimes. The eight-byte Parcel layout assumes simple C++; a Java runtime can have object headers and alignment padding."
         ]
       }
     ],

@@ -35,7 +35,7 @@
 @media(max-width:600px){.paper-hero{margin-top:16px;padding:21px}.paper-page h2{font-size:28px}.paper-layout .notes{margin-top:10px}}
 @media print{
  @page{size:A4;margin:15mm}
- body.paper-print header,body.paper-print #paperApp{display:none!important}
+ body.paper-print header,body.paper-print main{display:none!important}
  body.paper-print #paperPrint:not([hidden]){display:block;color:#111;font:11pt/1.45 Arial,sans-serif}
  #paperPrint h1{font-size:20pt;margin:.1em 0}
  #paperPrint h2{font-size:13pt;margin:0 0 6px}

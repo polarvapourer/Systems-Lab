@@ -53,10 +53,12 @@ root.addEventListener('change',e=>{
  else if(e.target.id==='model'){m=models.find(v=>v.id===e.target.value);initialise(false);}
  else return;
  show=false;status='';proposed='';render();
+ root.querySelector('#'+e.target.id).focus();
 });
 root.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.dataset.mode){mode=b.dataset.mode;show=false;status='';proposed='';render();return;}
+ const again=b.hasAttribute('data-show')?'[data-show]':'[data-check]';
+ if(b.dataset.mode){mode=b.dataset.mode;show=false;status='';proposed='';render();root.querySelector('[data-mode="'+mode+'"]').focus();return;}
  if(b.hasAttribute('data-show'))show=!show;
  else if(b.hasAttribute('data-check')){
    const q=run(),p=proposed.trim().replaceAll('−','-');
@@ -65,5 +67,6 @@ root.addEventListener('click',e=>{
    if(p) logExercise('Systems calculator',mode==='model'?q:{title:'Bitwise expression',prompt:width+' bits · '+expression},proposed,ok?'Correct. '+q.steps.at(-1):status);
  }else return;
  output();
+ root.querySelector(again)?.focus();
 });
 render();
