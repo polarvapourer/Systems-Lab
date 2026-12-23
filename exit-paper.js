@@ -1,5 +1,4 @@
-// Generators for the 17-question exit paper. Each follows the style of one practice-test
-// question and draws extra variants from the weekly labs. Every value comes from a seeded
+// Generators for the 17-question exit paper. Each covers one question slot. Every value comes from a seeded
 // generator, so a new seed gives a new question rather than a copied one.
 
 export function rng(seed) {
@@ -110,7 +109,7 @@ const statementBanks = {
     ['With virtual memory, programs no longer need main memory at all.', false, 'Pages must be in main memory to be used.'],
     ['After a page fault, the faulting instruction completes before the page is loaded.', false, 'The instruction is retried once the page is in memory.']]},
   buses: {week:6, section:6, title:'Buses and links', stem:'Select the TRUE statements about buses and communication links from the following list.', rows:[
-    ['A bus carries more than one bit at a time.', true, 'A bus has several data lines working in parallel.'],
+    ['A parallel bus carries several bits at the same time.', true, 'Each of its data lines carries one bit.'],
     ['Every device on a shared bus sees each message and must recognise those addressed to it.', true, 'The medium is shared, so each device filters by address.'],
     ['Mbps measures megabits per second, not megabytes per second.', true, 'The lowercase b stands for bits.'],
     ['The minimum transfer time is latency plus message size divided by bandwidth.', true, 'This ignores protocol overheads.'],
@@ -435,7 +434,7 @@ export const paperFamilies = {
       row('Frame with the third packet of the handshake', f.ack, 'The client completes it with ACK.'),
       row('Server port used for HTTP', 80, 'The client sends to well-known port 80.'),
       row('Client port for this connection', t.port, 'The source port of the client’s SYN.'),
-      row('How many TCP segments carrying data are shown before the final HTTP response frame?', t.segs, 'Count the Len=1380 segments. The response frame completes the reassembled message.')]};
+      row('How many data segments from the server are shown before the final HTTP response frame?', t.segs, 'Count the server’s Len=1380 segments. The response frame completes the reassembled message.')]};
   },
   netFacts(seed, t = packetTrace(seed)) {
     const r = rng(seed), wrongIp = t.extraIp.replace(/\d+$/, n => String((Number(n) + int(r, 1, 40)) % 250 + 2));
@@ -459,7 +458,7 @@ export const paperFamilies = {
     const app = mode === 0;
     const sets = ['HTTP and DNS','TCP and UDP','TCP, UDP, HTTP and DNS','TCP, HTTP and DNS','HTTP only'];
     return {week:11, section:7, title:'Protocols in a capture', mono:true, stem:traceIntro + ' Complete the sentence about the protocols used.', data:t.rows,
-      fields:[row('Number of protocols used at the ' + (app ? 'application' : 'transport') + ' layer', 'two', app ? 'HTTP and DNS are application protocols.' : 'TCP carries HTTP and UDP carries DNS.', ['one','two','three','four']),
+      fields:[row('Number of protocols used at the ' + (app ? 'application' : 'transport') + ' layer' + (app && t.tls ? ', not counting TLS' : ''), 'two', app ? 'HTTP and DNS are application protocols.' : 'TCP carries HTTP and UDP carries DNS.', ['one','two','three','four']),
         row('Those protocols are', app ? 'HTTP and DNS' : 'TCP and UDP', app ? 'TCP and UDP sit one layer below.' : 'HTTP and DNS sit one layer above.', sets)]};
   },
   netOrder(seed, t = packetTrace(seed)) {

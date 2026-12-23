@@ -1,8 +1,8 @@
-import {labQuestion} from './exit-labs.js?v=3b8e5f1c07';
-import {paperFamilies, paperSlots, networkFamilies, packetTrace} from './exit-paper.js?v=7c41e0a2d9';
+import {labQuestion} from './exit-labs.js?v=2d73c0639a';
+import {paperFamilies, paperSlots, networkFamilies, packetTrace} from './exit-paper.js?v=59cea192d9';
 import {courses, models, make, sample} from './catalogue.js?v=57b2fde6cc';
 import {scenarios} from './exit-scenarios.js?v=81ecb2db62';
-import {sectionFor} from './study.js?v=a3138211c4';
+import {sectionFor} from './study.js?v=fd108c6693';
 
 export {courses};
 

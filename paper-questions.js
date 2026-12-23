@@ -1,7 +1,7 @@
 import {courses,models,make,sample} from './catalogue.js?v=57b2fde6cc';
 import {randomSource} from './generator.js?v=1f85de2264';
 import {cases} from './cases.js?v=b8fd15641c';
-import {esc} from './diagrams.js';
+import {esc} from './diagrams.js?v=9475838f34';
 export const topics=courses.map(t=>t.name);
 export const questions=[],reviewTips={},variationAnswers={};
 function add(q,mistake,variation,answer){

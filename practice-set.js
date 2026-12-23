@@ -1,5 +1,5 @@
 import {logExercise} from './attempt-store.js?v=cff0e60d88';
-import {guideLink} from './study.js?v=a3138211c4';
+import {guideLink} from './study.js?v=fd108c6693';
 import {defaultConfig,subjects,levels,generate,VERSION,configOK} from './generator.js?v=1f85de2264';
 import {figure,esc,icon} from './diagrams.js?v=9475838f34';
 import {guidanceCheckbox, guidanceEnabled} from './guided.js?v=9763fab3d1';

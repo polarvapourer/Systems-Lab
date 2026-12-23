@@ -24,7 +24,7 @@ nav a { display: inline-flex; align-items: center; text-decoration: none; }
 #status:not(:empty){background:#edf4ed;padding:.75rem 1rem;border-left:3px solid var(--green);overflow-wrap:anywhere}
 .set-steps li+li {margin-top:.45rem}
 .workspace > *{min-width:0}
-@media(max-width:600px){.top nav{column-gap:13px}}
+@media(max-width:600px){.top nav{column-gap:13px;row-gap:0}}
 
 .chipmark{display:grid;place-items:center;width:32px;height:32px;border:2px solid #42694e;border-radius:6px;font:700 15px ui-monospace,monospace}
 .hero-register{align-self:center;display:grid;gap:.4rem;color:#d0e6ca;border-left:2px solid #b5d09d;padding:1rem 2rem;font:500 1rem/1.5 ui-monospace,monospace}.hero-register span{font-size:.85rem}.hero-register b{color:#f5dbab}
@@ -91,3 +91,5 @@ dialog{background:var(--surface);border-color:var(--field);color:#e6edf7}dialog:
 .good{color:#7fd4a0}.bad{color:#ff9a85}
 }
 @media screen and (max-width:700px){footer{font-size:11px}.hero .eyebrow{font-size:11px}}
+
+.eyebrow,.kicker,.smallcap,.answerlabel,.boardtop,.signalboard figcaption{text-transform:none;letter-spacing:0}

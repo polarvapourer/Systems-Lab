@@ -62,8 +62,8 @@ export const networkGuides = [
       {
         title: 'Finding frame boundaries',
         text: 'A receiver needs a rule for finding the start and end of a frame. A low signal on its own could be idle time or data under a simple encoding. A frame format can define synchronisation, addresses, a payload and an error check. For a fixed-width frame, once the start is known the receiver can count to the next boundary.',
-        example: 'Use the lecture’s toy format. Each eight-bit frame starts with 101 and has five payload bits. Starting at a known boundary, read 10110101 10100011.',
-        steps: ['Split into two groups of eight before interpreting either group.', 'Remove the first three bits from each group. The payloads are 10101 and 00011. A 101 inside a payload is legal.', 'Only five of the eight bits carry data. The payload fraction is 5/8, or 62.5%. Across 24 such frames there are 24 × 5 = 120 payload bits.']
+        example: 'Use a made-up format. Each ten-bit frame starts with 0110 and has six payload bits. Starting at a known boundary, read 0110110010 0110000111.',
+        steps: ['Split into two groups of ten before interpreting either group.', 'Remove the first four bits from each group. The payloads are 110010 and 000111. A 0110 inside a payload is legal.', 'Only six of the ten bits carry data. The payload fraction is 6/10, or 60%. Across 24 such frames there are 24 × 6 = 144 payload bits.']
       },
       {
         title: 'Taking turns on Wi-Fi',
@@ -74,7 +74,7 @@ export const networkGuides = [
       {
         title: 'Error detection and local addresses',
         text: 'Redundant check bits let a receiver test whether a frame is consistent with what it received. A failed check can lead to discard and a retry. Correcting errors without a retransmission requires a code with enough information to identify the original data. Ethernet also carries source and destination MAC addresses for local delivery. A typical Ethernet MAC address is 48 bits, written as six hexadecimal octets.',
-        example: 'In the lecture’s toy check, H, E, L, L, O have values 8, 5, 12, 12, 15. The sum is 52, whose digits sum to 7. Changing O to N gives 51 and a check of 6. Swapping H and E keeps the sum and passes the check.',
+        example: 'In a toy check, letters count A = 1 to Z = 26 and the check is the sum of the digits of the total. D, A, T, A have values 4, 1, 20, 1. The total is 26, so the check is 8. Changing the last A to E gives 30 and a check of 3. Swapping D and T keeps the total and passes the check.',
         steps: ['The check value costs space in each frame. More redundancy can improve what a suitably designed code detects or corrects. A matching check can still miss errors, as the swapped letters show. Ethernet uses a cyclic redundancy check (CRC).', 'A locally assigned address such as 02:00:00:00:00:18 is enough to illustrate the frame destination. A MAC address may be assigned by the manufacturer or configured in software.']
       },
       {
@@ -105,7 +105,7 @@ export const networkGuides = [
       ['Which handshake message comes after SYN + ACK, and what has the exchange established?', 'The client sends ACK. Both endpoints have now exchanged and acknowledged their starting sequence numbers. Acknowledging a connection does not say that an email has been read.'],
       ['Why could a live call use UDP while an email uses TCP?', 'Late speech may miss its playback deadline. UDP lets the application decide how to handle missing audio. SMTP relies on TCP to recover missing bytes and deliver a complete message in order.'],
       ['How can a receiver recognise a one that arrives at only 50 mV?', 'A known training pattern lets it measure the levels for zero and one after attenuation. It can classify later samples using a threshold between those received levels.'],
-      ['Which errors would the HELLO check catch: changing O to N, or exchanging the first two letters?', 'Changing O to N reduces the sum from 52 to 51, so the check changes from 7 to 6. Swapping the first two letters leaves the sum at 52 and passes undetected.'],
+      ['Which errors would the DATA check catch: changing the last A to E, or exchanging D and the first A?', 'Changing A to E raises the total from 26 to 30, so the check changes from 8 to 3. Exchanging D and A leaves the total at 26 and passes undetected.'],
       ['Textbook practice · What changes if you double packet length on a path with fixed length and fixed link rate?', 'Transmission time doubles. The propagation time of a bit stays the same because distance and signal speed are unchanged.'],
       ['Textbook practice · How can one packet take 5 ms on two links while the path still delivers 4 Mbit/s?', 'Delay measures the journey of one packet. Once the pipeline fills, separate packets can occupy both links. The bottleneck rate limits the sustained stream.']
     ],
@@ -118,7 +118,7 @@ export const networkGuides = [
     sections: [
       {
         title: 'What a router does with a destination',
-        text: 'IP provides best-effort packet delivery across connected networks. IPv4 uses 32-bit interface addresses written as four decimal octets, each from 0 to 255. The lecture’s 192.168.0.11 is one example. IPv6 uses 128 bits, giving a much larger address space. A laptop can use one IP address on campus and another at home. Its MAC address identifies the interface on the local link and can also be locally assigned or randomised. Routing selects paths and supplies forwarding information. Forwarding is the local decision for a particular packet. In the lecture’s journey from the Peter Landin Building to Liverpool Street, Stepney Green offered the quickest best case, while Mile End offered a more predictable trip. Choosing what counts as a good path is a routing decision. Sending one packet using an installed table entry is forwarding.',
+        text: 'IP provides best-effort packet delivery across connected networks. IPv4 uses 32-bit interface addresses written as four decimal octets, each from 0 to 255. 192.168.7.25 is one example. IPv6 uses 128 bits, giving a much larger address space. A laptop can use one IP address on campus and another at home. Its MAC address identifies the interface on the local link and can also be locally assigned or randomised. Routing selects paths and supplies forwarding information. Forwarding is the local decision for a particular packet. Compare a trip across town: one bus route may be quickest on a good day, while a tram takes a more predictable time. Choosing what counts as a good path is a routing decision. Sending one packet using an installed table entry is forwarding.',
         example: 'Suppose a host has the two routes from slide 96. The prefix 192.168.1.0/24 is on its local link. The default route 0.0.0.0/0 uses gateway 192.168.1.1.',
         table: {
           caption: 'Two routes on a host connected to Ethernet',
