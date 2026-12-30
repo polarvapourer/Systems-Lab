@@ -64,7 +64,7 @@ function restore() {
 restore();
 function pageURL(week,mode){return './?week='+week+'#'+mode;}
 function weekBar(c){
- return '<div class="weeknav"><label for="week">Teaching week</label><select id="week">'+courses.map(x=>'<option value="'+x.week+'" '+(x===c?'selected':'')+'>Week '+x.week+' · '+esc(x.name)+'</option>').join('')+'</select></div>';
+ return '<div class="weeknav"><label for="week">Teaching week</label><select id="week">'+courses.map(x=>'<option value="'+x.week+'" '+(x===c?'selected':'')+'>Week '+x.week+' · '+esc(x.name)+'</option>').join('')+'</select><small>There is no Week 7 material.</small></div>';
 }
 let currentPage='guide',currentWeek=1;
 function course(){return courses.find(c=>c.week===currentWeek);}

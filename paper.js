@@ -377,7 +377,7 @@ async function openPaperFile(input) {
     const contents = await file.text();
     if (!stillSelected()) return;
     data = JSON.parse(contents);
-    if (data?.format !== 'systems-lab-written-paper' || data.version !== 1 || !validIds(data.questions)) throw Error();
+    if (Object.keys(data ?? {}).some(k => !['format','version','questions'].includes(k)) || data?.format !== 'systems-lab-written-paper' || data.version !== 1 || !validIds(data.questions)) throw Error();
   } catch {
     if (!stillSelected()) return;
     fileError = 'Choose a valid Systems-Lab paper file.';
